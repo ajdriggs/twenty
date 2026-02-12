@@ -11,7 +11,7 @@ export const FONT_COMMON = {
   weight: {
     regular: 400,
     medium: 500,
-    semiBold: 600,
+    semiBold: 700,
   },
-  family: 'Inter, sans-serif',
+  family: "'Geist', 'Inter', sans-serif",
 };

@@ -18,6 +18,7 @@ export enum AppPath {
 
   // Onboarded
   Index = '/',
+  CommandCenter = '/command-center',
   TasksPage = '/objects/tasks',
   OpportunitiesPage = '/objects/opportunities',
 

@@ -5,6 +5,7 @@ import { COLOR_DARK } from '@ui/theme/constants/ColorsDark';
 import { GRAY_SCALE_DARK } from './GrayScaleDark';
 import { TRANSPARENT_COLORS_DARK } from './TransparentColorsDark';
 
+// Octav CRM — Navy-tinted backgrounds on #091018 base
 export const BACKGROUND_DARK = {
   noisy: `url(${DarkNoise.toString()});`,
   primary: GRAY_SCALE_DARK.gray1,
@@ -26,9 +27,9 @@ export const BACKGROUND_DARK = {
     orange: TRANSPARENT_COLORS_DARK.orange4,
     success: TRANSPARENT_COLORS_DARK.green4,
   },
-  overlayPrimary: '#000000b8',
-  overlaySecondary: '#0000005c',
-  overlayTertiary: '#0000005c',
+  overlayPrimary: '#091018b8',
+  overlaySecondary: '#0910185c',
+  overlayTertiary: '#0910185c',
   radialGradient: `radial-gradient(50% 62.62% at 50% 0%, ${GRAY_SCALE_DARK.gray9} 0%, ${GRAY_SCALE_DARK.gray10} 100%)`,
   radialGradientHover: `radial-gradient(76.32% 95.59% at 50% 0%, ${GRAY_SCALE_DARK.gray10} 0%, ${GRAY_SCALE_DARK.gray11} 100%)`,
   primaryInverted: GRAY_SCALE_DARK.gray12,

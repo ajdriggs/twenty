@@ -1,2 +1,2 @@
-export const DEFAULT_WORKSPACE_LOGO =
-  'https://twentyhq.github.io/placeholder-images/workspaces/twenty-logo.png';
+// Octav CRM — Uses local logo; override via Settings > Workspace after deploy
+export const DEFAULT_WORKSPACE_LOGO = '/images/octav-logo-192.png';

@@ -5,6 +5,6 @@ import { localStorageEffect } from '~/utils/recoil/localStorageEffect';
 
 export const persistedColorSchemeState = atom<ColorScheme>({
   key: 'persistedColorSchemeState',
-  default: 'System',
+  default: 'Dark',
   effects: [localStorageEffect()],
 });

@@ -1,10 +1,10 @@
 {
-  "short_name": "Twenty",
-  "name": "Twenty",
+  "short_name": "Octav CRM",
+  "name": "Octav CRM",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff",
+  "theme_color": "#091018",
+  "background_color": "#091018",
   "icons": [
     {
       "src": "images/icons/windows11/SmallTile.scale-100.png",
