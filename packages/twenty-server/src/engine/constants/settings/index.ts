@@ -6,6 +6,8 @@ export const settings: Settings = {
       'profile-picture': ['original'],
       'workspace-logo': ['original'],
       'person-picture': ['original'],
+      'core-picture': ['original'],
+      workflow: ['original'],
     },
     maxFileSize: '10MB',
   },

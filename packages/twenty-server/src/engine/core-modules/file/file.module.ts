@@ -15,7 +15,9 @@ import { PermissionsModule } from 'src/engine/metadata-modules/permissions/permi
 
 import { FileController } from './controllers/file.controller';
 import { FileEntity } from './entities/file.entity';
+import { FileCorePictureModule } from './file-core-picture/file-core-picture.module';
 import { FileUploadService } from './file-upload/services/file-upload.service';
+import { FileWorkflowModule } from './file-workflow/file-workflow.module';
 import { FilesFieldModule } from './files-field/files-field.module';
 import { FileResolver } from './resolvers/file.resolver';
 import { FileMetadataService } from './services/file-metadata.service';
@@ -28,6 +30,8 @@ import { FileService } from './services/file.service';
     PermissionsModule,
     FileStorageModule,
     FilesFieldModule,
+    FileCorePictureModule,
+    FileWorkflowModule,
     SecureHttpClientModule,
   ],
   providers: [
