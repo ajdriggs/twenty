@@ -188,8 +188,15 @@ export class GmailGetMessageListService {
         messageChannel.syncCursor,
       );
 
+    const syncedFolderExternalIds = messageFolders
+      .filter((folder) => folder.isSynced && folder.externalId)
+      .map((folder) => folder.externalId as string);
+
     const { messagesAdded, messagesDeleted } =
-      await this.gmailGetHistoryService.getMessageIdsFromHistory(history);
+      await this.gmailGetHistoryService.getMessageIdsFromHistory(
+        history,
+        syncedFolderExternalIds,
+      );
 
     if (!nextSyncCursor) {
       throw new MessageImportDriverException(

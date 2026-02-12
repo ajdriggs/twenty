@@ -14,7 +14,12 @@ export class GmailGetHistoryService {
   public async getHistory(
     gmailClient: gmail_v1.Gmail,
     lastSyncHistoryId: string,
-    historyTypes?: ('messageAdded' | 'messageDeleted')[],
+    historyTypes?: (
+      | 'messageAdded'
+      | 'messageDeleted'
+      | 'labelAdded'
+      | 'labelRemoved'
+    )[],
     labelId?: string,
   ): Promise<{
     history: gmail_v1.Schema$History[];
@@ -32,7 +37,11 @@ export class GmailGetHistoryService {
           maxResults: MESSAGING_GMAIL_USERS_HISTORY_MAX_RESULT,
           pageToken,
           startHistoryId: lastSyncHistoryId,
-          historyTypes: historyTypes || ['messageAdded', 'messageDeleted'],
+          historyTypes: historyTypes || [
+            'messageAdded',
+            'messageDeleted',
+            'labelAdded',
+          ],
           labelId,
         })
         .catch((error) => {
@@ -62,6 +71,7 @@ export class GmailGetHistoryService {
 
   public async getMessageIdsFromHistory(
     history: gmail_v1.Schema$History[],
+    syncedFolderExternalIds: string[] = [],
   ): Promise<{
     messagesAdded: string[];
     messagesDeleted: string[];
@@ -84,6 +94,18 @@ export class GmailGetHistoryService {
 
         if (messagesAdded) acc.messagesAdded.push(...messagesAdded);
         if (messagesDeleted) acc.messagesDeleted.push(...messagesDeleted);
+
+        if (syncedFolderExternalIds.length > 0 && history.labelsAdded) {
+          for (const labelEvent of history.labelsAdded) {
+            const matchesSyncedFolder = (labelEvent.labelIds ?? []).some(
+              (labelId) => syncedFolderExternalIds.includes(labelId),
+            );
+
+            if (matchesSyncedFolder && labelEvent.message?.id) {
+              acc.messagesAdded.push(labelEvent.message.id);
+            }
+          }
+        }
 
         return acc;
       },

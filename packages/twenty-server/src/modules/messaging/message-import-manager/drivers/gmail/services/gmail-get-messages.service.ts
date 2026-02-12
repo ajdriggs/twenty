@@ -6,7 +6,10 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { OAuth2ClientManagerService } from 'src/modules/connected-account/oauth2-client-manager/services/oauth2-client-manager.service';
 import { type ConnectedAccountWorkspaceEntity } from 'src/modules/connected-account/standard-objects/connected-account.workspace-entity';
-import { MessageChannelWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel.workspace-entity';
+import {
+  type MessageChannelWorkspaceEntity,
+  MessageFolderImportPolicy,
+} from 'src/modules/messaging/common/standard-objects/message-channel.workspace-entity';
 import { GmailMessagesImportErrorHandler } from 'src/modules/messaging/message-import-manager/drivers/gmail/services/gmail-messages-import-error-handler.service';
 import { filterGmailMessagesByFolderPolicy } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/filter-gmail-messages-by-folder-policy.util';
 import { parseAndFormatGmailMessage } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/parse-and-format-gmail-message.util';
@@ -79,11 +82,86 @@ export class GmailGetMessagesService {
       })
       .filter(isDefined);
 
-    const filteredMessages = filterGmailMessagesByFolderPolicy(
+    if (
+      messageChannel.messageFolderImportPolicy ===
+      MessageFolderImportPolicy.ALL_FOLDERS
+    ) {
+      return messages;
+    }
+
+    const syncedFolderExternalIds = (messageChannel.messageFolders ?? [])
+      .filter((folder) => folder.isSynced && folder.externalId)
+      .map((folder) => folder.externalId as string);
+
+    if (syncedFolderExternalIds.length === 0) {
+      return messages;
+    }
+
+    const trackedThreadExternalIds =
+      await this.resolveTrackedThreadExternalIds(
+        messages,
+        syncedFolderExternalIds,
+        batchedGmailClient,
+      );
+
+    return filterGmailMessagesByFolderPolicy(
       messages,
-      messageChannel,
+      syncedFolderExternalIds,
+      trackedThreadExternalIds,
+    );
+  }
+
+  // For replies without synced folder labels, batch-fetch their thread-starter
+  // from Gmail to check if the thread has the synced label.
+  private async resolveTrackedThreadExternalIds(
+    messages: MessageWithParticipants[],
+    syncedFolderExternalIds: string[],
+    gmailClient: gmailV1.Gmail,
+  ): Promise<Set<string> | undefined> {
+    const syncedFolderSet = new Set(syncedFolderExternalIds);
+
+    const hasAnySyncedLabel = (labelIds: string[]) =>
+      labelIds.some((labelId) => syncedFolderSet.has(labelId));
+
+    // Only replies whose own labels don't match any synced folder need resolution
+    const threadStarterIdsToFetch = [
+      ...new Set(
+        messages
+          .filter(
+            (message) =>
+              message.externalId !== message.messageThreadExternalId &&
+              !hasAnySyncedLabel(message.labelIds ?? []),
+          )
+          .map((message) => message.messageThreadExternalId),
+      ),
+    ];
+
+    if (threadStarterIdsToFetch.length === 0) {
+      return undefined;
+    }
+
+    // The batched gmail client coalesces concurrent .get() calls into multipart
+    // requests, so we just fire them all and let the batcher handle efficiency.
+    const results = await Promise.all(
+      threadStarterIdsToFetch.map((threadStarterId) =>
+        gmailClient.users.messages
+          .get({ userId: 'me', id: threadStarterId, format: 'minimal' })
+          .then((response) => ({
+            threadStarterId,
+            labelIds: response.data.labelIds,
+          }))
+          .catch(() => ({ threadStarterId, labelIds: null })),
+      ),
     );
 
-    return filteredMessages;
+    const trackedThreadExternalIds = new Set(
+      results
+        .filter(({ labelIds }) => labelIds && hasAnySyncedLabel(labelIds))
+        .map(({ threadStarterId }) => threadStarterId),
+    );
+
+    return trackedThreadExternalIds.size > 0
+      ? trackedThreadExternalIds
+      : undefined;
   }
 }
